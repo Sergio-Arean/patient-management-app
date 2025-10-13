@@ -11,7 +11,7 @@ import { Sidebar } from "@/components/sidebar"
 import { PatientForm } from "@/components/patient-form"
 import { PatientList } from "@/components/patient-list"
 import { PatientHistory } from "@/components/patient-history"
-import { Search, Plus, Users, Heart, Loader2 } from "lucide-react"
+import { Search, Plus, Users, Heart, Loader2, Menu } from "lucide-react"
 
 export interface PatientNote {
   id: string
@@ -109,6 +109,7 @@ export default function HomePage() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null)
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const { user, isLoading } = useAuth()
   const router = useRouter()
@@ -232,33 +233,45 @@ export default function HomePage() {
   if (selectedPatient) {
     return (
       <div className="flex min-h-screen bg-background">
-        <Sidebar onNavigateToPatients={() => setSelectedPatientId(null)} />
-        <PatientHistory patient={selectedPatient} onBack={() => setSelectedPatientId(null)} onAddNote={handleAddNote} />
+        <Sidebar
+          onNavigateToPatients={() => setSelectedPatientId(null)}
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+        />
+        <PatientHistory
+          patient={selectedPatient}
+          onBack={() => setSelectedPatientId(null)}
+          onAddNote={handleAddNote}
+          onMenuClick={() => setIsSidebarOpen(true)}
+        />
       </div>
     )
   }
 
   return (
     <div className="flex min-h-screen bg-background">
-      <Sidebar />
+      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="border-b border-border bg-card px-6 py-4">
-          <div className="flex items-center justify-between">
+        <header className="border-b border-border bg-card px-4 sm:px-6 py-4">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setIsSidebarOpen(true)}>
+                <Menu className="h-5 w-5" />
+              </Button>
               <Heart className="h-6 w-6 text-primary" />
-              <h1 className="text-2xl font-semibold text-foreground">Pacientes</h1>
+              <h1 className="text-xl sm:text-2xl font-semibold text-foreground">Pacientes</h1>
             </div>
-            <Button onClick={openAddForm} className="gap-2">
+            <Button onClick={openAddForm} className="gap-2" size="sm">
               <Plus className="h-4 w-4" />
-              Agregar Paciente
+              <span className="hidden sm:inline">Agregar Paciente</span>
             </Button>
           </div>
         </header>
 
         {/* Content */}
-        <div className="flex-1 p-6">
+        <div className="flex-1 p-4 sm:p-6">
           {/* Search */}
           <div className="mb-6">
             <div className="relative max-w-md">
@@ -273,7 +286,7 @@ export default function HomePage() {
           </div>
 
           {/* Stats */}
-          <div className="mb-8 grid gap-4 md:grid-cols-3">
+          <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Pacientes</CardTitle>
@@ -318,7 +331,7 @@ export default function HomePage() {
 
       {/* Patient Form Dialog */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingPatient ? "Editar Paciente" : "Agregar Nuevo Paciente"}</DialogTitle>
           </DialogHeader>

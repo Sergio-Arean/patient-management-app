@@ -57,8 +57,8 @@ export function PatientForm({ patient, onSubmit, onCancel }: PatientFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="space-y-4">
-        <div>
+      <div className="space-y-5">
+        <div className="space-y-2">
           <Label htmlFor="name">Nombre completo</Label>
           <Input
             id="name"
@@ -69,7 +69,7 @@ export function PatientForm({ patient, onSubmit, onCancel }: PatientFormProps) {
           />
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label htmlFor="birthDate">Fecha de nacimiento</Label>
           <Input
             id="birthDate"
@@ -80,7 +80,7 @@ export function PatientForm({ patient, onSubmit, onCancel }: PatientFormProps) {
           />
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label htmlFor="phone">Teléfono</Label>
           <Input
             id="phone"
@@ -91,7 +91,7 @@ export function PatientForm({ patient, onSubmit, onCancel }: PatientFormProps) {
           />
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label htmlFor="notes">{patient ? "Nota adicional (opcional)" : "Nota inicial (opcional)"}</Label>
           <Textarea
             id="notes"

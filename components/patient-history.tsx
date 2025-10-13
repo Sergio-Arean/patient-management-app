@@ -8,16 +8,17 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { ArrowLeft, Plus, Calendar, TrendingUp, FileText, Smile, Meh, Frown, AlertCircle } from "lucide-react"
+import { ArrowLeft, Plus, Calendar, TrendingUp, FileText, Smile, Meh, Frown, AlertCircle, Menu } from "lucide-react"
 import type { Patient, PatientNote } from "@/app/page"
 
 interface PatientHistoryProps {
   patient: Patient
   onBack: () => void
   onAddNote: (patientId: string, content: string, mood: PatientNote["mood"]) => void
+  onMenuClick?: () => void
 }
 
-export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryProps) {
+export function PatientHistory({ patient, onBack, onAddNote, onMenuClick }: PatientHistoryProps) {
   const [isAddingNote, setIsAddingNote] = useState(false)
   const [newNoteContent, setNewNoteContent] = useState("")
   const [newNoteMood, setNewNoteMood] = useState<PatientNote["mood"]>("neutral")
@@ -145,39 +146,42 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
   const trend = getProgressTrend()
 
   return (
-    <main className="flex-1 flex flex-col">
+    <main className="flex-1 flex flex-col min-w-0">
       {/* Header */}
-      <header className="border-b border-border bg-card px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={onBack}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Volver
+      <header className="border-b border-border bg-card px-4 sm:px-6 py-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+            <Button variant="ghost" size="icon" className="lg:hidden flex-shrink-0" onClick={onMenuClick}>
+              <Menu className="h-5 w-5" />
             </Button>
-            <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarFallback className="bg-primary/10 text-primary font-medium">
+            <Button variant="ghost" size="sm" onClick={onBack} className="flex-shrink-0">
+              <ArrowLeft className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Volver</span>
+            </Button>
+            <div className="flex items-center gap-3 min-w-0">
+              <Avatar className="h-8 w-8 sm:h-10 sm:w-10 flex-shrink-0">
+                <AvatarFallback className="bg-primary/10 text-primary font-medium text-xs sm:text-sm">
                   {getInitials(patient.name)}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <h1 className="text-2xl font-semibold text-foreground">{patient.name}</h1>
-                <p className="text-sm text-muted-foreground">{calculateAge(patient.birthDate)} años</p>
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-2xl font-semibold text-foreground truncate">{patient.name}</h1>
+                <p className="text-xs sm:text-sm text-muted-foreground">{calculateAge(patient.birthDate)} años</p>
               </div>
             </div>
           </div>
-          <Button onClick={() => setIsAddingNote(true)} className="gap-2">
+          <Button onClick={() => setIsAddingNote(true)} className="gap-2 flex-shrink-0" size="sm">
             <Plus className="h-4 w-4" />
-            Nueva Nota
+            <span className="hidden sm:inline">Nueva Nota</span>
           </Button>
         </div>
       </header>
 
       {/* Content */}
-      <div className="flex-1 p-6">
+      <div className="flex-1 p-4 sm:p-6 overflow-y-auto">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Patient Summary */}
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total de Notas</CardTitle>
@@ -185,7 +189,7 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{patient.notes.length}</div>
-                <p className="text-xs text-muted-foreground">Sesiones registradas</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Sesiones registradas</p>
               </CardContent>
             </Card>
 
@@ -198,7 +202,7 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
                 <div className="text-2xl font-bold">
                   {sortedNotes.length > 0 ? getMoodLabel(sortedNotes[0].mood) : "Sin evaluar"}
                 </div>
-                <p className="text-xs text-muted-foreground">Última evaluación</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Última evaluación</p>
               </CardContent>
             </Card>
 
@@ -214,7 +218,7 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
                   {trend === "declining" && "↘️ Requiere atención"}
                   {trend === null && "Sin datos"}
                 </div>
-                <p className="text-xs text-muted-foreground">Últimas 3 sesiones</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Últimas 3 sesiones</p>
               </CardContent>
             </Card>
           </div>
@@ -222,8 +226,8 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
           {/* Timeline */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
                 Historial de Notas
               </CardTitle>
             </CardHeader>
@@ -249,13 +253,17 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h4 className="font-medium text-foreground">{formatDate(note.date)}</h4>
+                          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
+                            <h4 className="font-medium text-foreground text-sm sm:text-base">
+                              {formatDate(note.date)}
+                            </h4>
                             <Badge variant="outline" className={getMoodColor(note.mood)}>
                               {getMoodLabel(note.mood)}
                             </Badge>
                           </div>
-                          <p className="text-muted-foreground leading-relaxed">{note.content}</p>
+                          <p className="text-muted-foreground leading-relaxed text-sm sm:text-base break-words">
+                            {note.content}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -269,13 +277,13 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
 
       {/* Add Note Dialog */}
       <Dialog open={isAddingNote} onOpenChange={setIsAddingNote}>
-        <DialogContent className="sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Nueva Nota - {patient.name}</DialogTitle>
+            <DialogTitle className="text-base sm:text-lg">Nueva Nota - {patient.name}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm font-medium text-foreground mb-2 block">Estado del paciente</label>
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground block">Estado del paciente</label>
               <Select value={newNoteMood} onValueChange={(value: PatientNote["mood"]) => setNewNoteMood(value)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -315,8 +323,8 @@ export function PatientHistory({ patient, onBack, onAddNote }: PatientHistoryPro
               </Select>
             </div>
 
-            <div>
-              <label className="text-sm font-medium text-foreground mb-2 block">Notas de la sesión</label>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground block">Notas de la sesión</label>
               <Textarea
                 placeholder="Describe los puntos clave de la sesión, progreso observado, técnicas utilizadas, tareas asignadas, etc."
                 value={newNoteContent}
